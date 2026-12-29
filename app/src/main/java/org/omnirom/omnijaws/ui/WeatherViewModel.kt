@@ -17,8 +17,11 @@ package org.omnirom.omnijaws.ui
 
 import android.app.Application
 import android.content.ContentValues
+import android.database.ContentObserver
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import com.android.internal.util.android.OmniJawsClient
@@ -45,6 +48,25 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
     private val client = OmniJawsClient.get()
+
+    private val weatherObserver =
+        object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                queryWeather()
+            }
+        }
+
+    init {
+        getApplication<Application>().contentResolver.registerContentObserver(
+            Uri.parse("content://org.omnirom.omnijaws.provider/weather"),
+            true,
+            weatherObserver,
+        )
+    }
+
+    override fun onCleared() {
+        getApplication<Application>().contentResolver.unregisterContentObserver(weatherObserver)
+    }
 
     fun queryWeather() {
         val context = getApplication<Application>()

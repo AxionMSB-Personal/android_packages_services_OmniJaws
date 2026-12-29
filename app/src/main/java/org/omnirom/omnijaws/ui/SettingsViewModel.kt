@@ -105,6 +105,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(enabled = enabled)
         if (enabled) {
             WeatherUpdateService.scheduleUpdatePeriodic(ctx)
+            WeatherUpdateService.scheduleUpdateNow(ctx)
         } else {
             WeatherUpdateService.cancelAllUpdate(ctx)
             WeatherAppWidgetProvider.disableAllWidgets(ctx)

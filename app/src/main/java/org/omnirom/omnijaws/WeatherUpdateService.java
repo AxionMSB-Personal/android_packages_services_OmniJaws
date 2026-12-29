@@ -100,19 +100,16 @@ public class WeatherUpdateService extends JobService {
     private void updateWeatherFromAlarm(JobParameters params) {
         Config.setUpdateError(this, false);
 
-        try {
-            if (!Config.isEnabled(this)) {
-                Log.w(TAG, "Service started, but not enabled ... stopping");
-                return;
-            }
-
-            Config.clearLastUpdateTime(this);
-
-            Log.d(TAG, "updateWeather");
-            updateWeather();
-        } finally {
+        if (!Config.isEnabled(this)) {
+            Log.w(TAG, "Service started, but not enabled ... stopping");
             jobFinished(params, false);
+            return;
         }
+
+        Config.clearLastUpdateTime(this);
+
+        Log.d(TAG, "updateWeather");
+        updateWeather(params);
     }
 
     private boolean doCheckLocationEnabled() {
@@ -229,7 +226,7 @@ public class WeatherUpdateService extends JobService {
         jobScheduler.cancelAll();
     }
 
-    private void updateWeather() {
+    private void updateWeather(final JobParameters params) {
         mHandler.post(new Runnable() {
             @Override
             public void run() {
@@ -290,6 +287,7 @@ public class WeatherUpdateService extends JobService {
                         WeatherContentProvider.updateCachedWeatherInfo(WeatherUpdateService.this);
                         WeatherAppWidgetProvider.updateAllWidgets(WeatherUpdateService.this);
                     }
+                    jobFinished(params, false);
                 }
             }
         });
